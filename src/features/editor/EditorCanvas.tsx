@@ -58,12 +58,14 @@ export function EditorCanvas({
   const selectedElement =
     document.elements.find((element) => element.id === selectedElementId) ??
     null;
+  const isDrawing = tool === "pen" || tool === "rect" || tool === "ellipse";
 
   function handleBackgroundPointerDown(
     event: React.PointerEvent<SVGSVGElement>,
   ) {
     const target = event.target as Element;
     if (
+      !isDrawing &&
       target !== event.currentTarget &&
       !target.hasAttribute("data-background")
     ) {
@@ -96,6 +98,11 @@ export function EditorCanvas({
     event: React.PointerEvent<SVGElement>,
     element: VectorElement,
   ) {
+    if (isDrawing) {
+      // The press goes on to the artboard, which begins the new shape there.
+      return;
+    }
+
     event.stopPropagation();
     const point = toSvgPoint(event);
     if (!point) {
@@ -265,7 +272,7 @@ export function EditorCanvas({
         <div className="artboard-wrap" style={{ transform: `scale(${zoom})` }}>
           <svg
             ref={svgRef}
-            className="artboard"
+            className={isDrawing ? "artboard drawing" : "artboard"}
             width={document.width}
             height={document.height}
             viewBox={`0 0 ${document.width} ${document.height}`}

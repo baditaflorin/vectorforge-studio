@@ -206,6 +206,11 @@
   cursor: pointer;
 }
 
+.artboard.drawing,
+.artboard.drawing .element {
+  cursor: crosshair;
+}
+
 .artboard .ghost {
   pointer-events: none;
 }
